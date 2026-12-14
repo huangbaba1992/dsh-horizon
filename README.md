@@ -15,44 +15,52 @@ dsh-horizon（Host 插件，纯 ESM，无构建、零依赖）
 插件自己的状态：$DSH_HOME/horizon/{settings.json, last-job.json}
 ```
 
-## 安装前提
+## 安装
+
+仓库当前为私有仓库，本机需要能访问它的 GitHub 账号（以后若改为公开仓库，可跳过下面的 `gh auth` 两步）。需要可用的 DeepSeek Harness，并且当前会话能使用 `plugin_manager` 工具（标准、PTC、Creator 预设默认启用）。
+
+先在终端配置 Git 凭据，让 pnpm 能克隆私有仓库：
+
+```bash
+gh auth login
+gh auth setup-git
+```
+
+然后在 DSH 里直接说：
+
+> 用 plugin_manager 的 install_bundle 安装 github:huangbaba1992/dsh-horizon
+
+对应的工具参数是：
+
+```json
+{ "action": "install_bundle", "target": "github:huangbaba1992/dsh-horizon" }
+```
+
+也可以用本机的 `dsh` 命令行（把 `desktop` 换成你的 profile 名）：
+
+```bash
+dsh plugin --profile desktop add github:huangbaba1992/dsh-horizon
+```
+
+从本地源码目录安装（开发时）：
+
+```bash
+git clone https://github.com/huangbaba1992/dsh-horizon.git
+```
+
+然后在 DSH 里说：用 plugin_manager 的 install_bundle 安装 `/绝对路径/dsh-horizon`。
+
+安装完成后，如果左侧栏没有出现「地平线日报」，重启 DSH 桌面端或刷新页面。
+
+## 运行前提
 
 - 本机有 [uv](https://docs.astral.sh/uv/)（找不到时插件会去 `~/.local/bin/uv`、Homebrew 和 `PATH` 里找）
 - 引擎随插件安装在 `engine/`，首次使用由 uv 准备 Python 环境。引擎数据位于 `$DSH_HOME/horizon/data/`，通过 `engine/data` 链接访问。公众号草稿保存在 `$DSH_HOME/wechat-daily/`。升级时保留这两个数据目录。
 - 模型 Key（DeepSeek / OpenAI / 通义千问 / 豆包 / Gemini / MiniMax / Ollama 任一）。抓取阶段不需要 Key，评分与成文需要。
 
-## 0.2.0 使用说明
+## 用法
 
-- 日报顶部显示生成时间、抓取量和精选篇数。在本期目录搜索标题或正文，回车跳转到第一条匹配的文章。窗口宽度不超过 850px 时，点击工具栏的「目录」打开列表。
-- 点击 A− 或 A+ 调整字号，范围为 12 到 22 像素。偏好保存在本地。切换语言和导出 Markdown 都针对当前打开的这期日报。
-- 只抓取时，阅读页保留上一份有正文的日报。历史页支持按日期、来源、运行编号搜索已加载记录，展开箭头查看处理阶段与来源统计。查看往期不会改变最新日报的未读状态。
-- 「来源」可以按启用状态、订阅名、分类和地址筛选 RSS。校验失败时弹窗保留输入。编辑完整配置时会检查文件是否已被其他操作更新。
-- 「设置」中的生成参数保存后会同步时间窗和语言到插件默认值。技术新闻阈值由 Horizon 的 Profile 配置决定。
-- 未安装独立引擎时，首页展示检测结果和设置入口。指定目录应包含 pyproject.toml 和 src/mcp/service.py。
-
-界面沿用 DSH 主题色，并为浅色与深色模式分别设置阅读强调色。日出插画使用内联 SVG。图标来自 Lucide，许可声明保留在 client.js 中。插件无新增运行依赖。
-
-## 模型服务商
-
-面板「设置 · 模型」里的服务商来自 Horizon 的 provider 枚举（DeepSeek / OpenAI / Anthropic / Gemini / 通义千问 / 豆包 / MiniMax / Azure / Ollama），外加一个 **opencode（Go 网关）**。
-
-opencode 的网关是 OpenAI 兼容的，但每个请求必须带 `x-opencode-session` 头，而 Horizon 的客户端发不了自定义头。所以插件在本机起了一个只监听回环地址的转发（默认 `127.0.0.1:47915/v1`）补上这个头，Horizon 的 `base_url` 指向它即可。要点：
-
-- 转发只在 DSH 运行期间存在；DSH 关掉后 Horizon CLI 直接跑会连不上。
-- `OPENCODE_API_KEY` 存在 DSH 的 `~/.dsh/.credentials.yaml` 里，不在进程环境变量中；插件只把配置里 `ai.api_key_env` 指定的那一个名字取出来注入 Horizon 子进程，不落盘、不回显。
-- 面板会显示转发状态；端口被占用时会明确报错，不会静默失败。
-
-## 安装插件
-
-在 DSH 里让 agent 执行 `plugin_manager` 的 `install_bundle`，目标是本目录；或直接：
-
-```
-plugin_manager install_bundle target=<本目录的绝对路径>
-```
-
-安装后左侧栏出现「地平线日报」。
-
-## 第一次使用
+### 第一次使用
 
 面板的「日报」页在环境没就绪时会给出三步引导：
 
@@ -62,7 +70,7 @@ plugin_manager install_bundle target=<本目录的绝对路径>
 
 模型 Key 写在 `<checkout>/data/mcp-secrets.json`（权限 0600，只写不回显），也可以在「设置 · 模型」里点「测试模型」确认能不能用。Key 变量名与 `data/config.json` 的 `ai.api_key_env` 对应。
 
-## 面板
+### 面板
 
 | 页 | 内容 |
 | --- | --- |
@@ -71,7 +79,7 @@ plugin_manager install_bundle target=<本目录的绝对路径>
 | 来源 | RSS 增删改（启用、分类、Profile、全文提取），其他来源只读概览 + 「完整配置（JSON）」编辑器 |
 | 设置 | 本地引擎路径与状态、初始化/校验/测试模型、模型与生成参数、每日定时、存储与保留 |
 
-## agent 工具
+### agent 工具
 
 | 工具 | 用途 |
 | --- | --- |
@@ -82,6 +90,16 @@ plugin_manager install_bundle target=<本目录的绝对路径>
 | `horizon_sources` | 列出启用的信息源与阈值 |
 
 面板按钮、定时器、agent 工具调用的是同一批 Host 函数，不存在两套逻辑。
+
+## 模型服务商
+
+面板「设置 · 模型」里的服务商来自 Horizon 的 provider 枚举（DeepSeek / OpenAI / Anthropic / Gemini / 通义千问 / 豆包 / MiniMax / Azure / Ollama），外加一个 **opencode（Go 网关）**。
+
+opencode 的网关是 OpenAI 兼容的，但每个请求必须带 `x-opencode-session` 头，而 Horizon 的客户端发不了自定义头。所以插件在本机起了一个只监听回环地址的转发（默认 `127.0.0.1:47915/v1`）补上这个头，Horizon 的 `base_url` 指向它即可。要点：
+
+- 转发只在 DSH 运行期间存在；DSH 关掉后 Horizon CLI 直接跑会连不上。
+- `OPENCODE_API_KEY` 存在 DSH 的 `~/.dsh/.credentials.yaml` 里，不在进程环境变量中；插件只把配置里 `ai.api_key_env` 指定的那一个名字取出来注入 Horizon 子进程，不落盘、不回显。
+- 面板会显示转发状态；端口被占用时会明确报错，不会静默失败。
 
 ## 数据与安全
 
@@ -98,6 +116,17 @@ plugin_manager install_bundle target=<本目录的绝对路径>
 - 富化失败不算整体失败：会用「筛选」阶段的产物出报，并在日志里说明。
 - 「来源」页只做 RSS 的增删改；Hacker News / GitHub / Reddit / Telegram 走完整配置编辑器。
 - 面板只为 Web 端提供；不做 iframe、不改动宿主 DOM。
+
+## 界面说明（0.2.0）
+
+- 日报顶部显示生成时间、抓取量和精选篇数。在本期目录搜索标题或正文，回车跳转到第一条匹配的文章。窗口宽度不超过 850px 时，点击工具栏的「目录」打开列表。
+- 点击 A− 或 A+ 调整字号，范围为 12 到 22 像素。偏好保存在本地。切换语言和导出 Markdown 都针对当前打开的这期日报。
+- 只抓取时，阅读页保留上一份有正文的日报。历史页支持按日期、来源、运行编号搜索已加载记录，展开箭头查看处理阶段与来源统计。查看往期不会改变最新日报的未读状态。
+- 「来源」可以按启用状态、订阅名、分类和地址筛选 RSS。校验失败时弹窗保留输入。编辑完整配置时会检查文件是否已被其他操作更新。
+- 「设置」中的生成参数保存后会同步时间窗和语言到插件默认值。技术新闻阈值由 Horizon 的 Profile 配置决定。
+- 未安装独立引擎时，首页展示检测结果和设置入口。指定目录应包含 pyproject.toml 和 src/mcp/service.py。
+
+界面沿用 DSH 主题色，并为浅色与深色模式分别设置阅读强调色。日出插画使用内联 SVG。图标来自 Lucide，许可声明保留在 client.js 中。插件无新增运行依赖。
 
 ## 升级上游
 
