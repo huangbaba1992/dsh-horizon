@@ -1,0 +1,16 @@
+# Rust / JS dependencies
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+engine/.venv/
+engine/.env
+
+# Local runtime data (symlink and user configuration must not be committed)
+engine/data
+data/
+*.log
+.DS_Store

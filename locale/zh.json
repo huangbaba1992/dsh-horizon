@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "地平线 Pro",
+    "description": "把 Horizon 新闻雷达接进 DSH：多源抓取（RSS / Hacker News / GitHub / Reddit），按 Profile 评分筛选去重，生成中英日报。面板可读日报、看历史、管来源，一键生成，agent 也能调用。"
+  }
+}
