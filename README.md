@@ -17,16 +17,9 @@ dsh-horizon（Host 插件，纯 ESM，无构建、零依赖）
 
 ## 安装
 
-仓库当前为私有仓库，本机需要能访问它的 GitHub 账号（以后若改为公开仓库，可跳过下面的 `gh auth` 两步）。需要可用的 DeepSeek Harness，并且当前会话能使用 `plugin_manager` 工具（标准、PTC、Creator 预设默认启用）。
+仓库已公开，安装不需要 GitHub 登录（如果遇到访问或限流问题，可以先执行 `gh auth login` 和 `gh auth setup-git`）。需要可用的 DeepSeek Harness，并且当前会话能使用 `plugin_manager` 工具（标准、PTC、Creator 预设默认启用）。
 
-先在终端配置 Git 凭据，让 pnpm 能克隆私有仓库：
-
-```bash
-gh auth login
-gh auth setup-git
-```
-
-然后在 DSH 里直接说：
+在 DSH 里直接说：
 
 > 用 plugin_manager 的 install_bundle 安装 github:huangbaba1992/dsh-horizon
 
