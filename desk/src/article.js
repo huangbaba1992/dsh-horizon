@@ -64,3 +64,15 @@ export async function articlePhoto(url) {
     throw new Notice("无法提取公开题图，请从原文确认授权后手动上传。");
   }
 }
+
+// Reuse the public HTTPS resolver, redirect checks and size limits for text.
+export async function articleText(url) {
+  const { bytes } = await read(url, false);
+  const html = bytes.toString("utf8");
+  const main = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1];
+  const desc = (html.match(/<meta\b[^>]*>/gi) || [])
+    .find((t) => /(name|property)=["'](?:og:)?description["']/i.test(t))
+    ?.match(/content=["']([^"']+)["']/i)?.[1];
+  const paragraphs = (main || "").match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) || [];
+  return paragraphs.length ? paragraphs.slice(0, 12).join("\n") : desc || "";
+}

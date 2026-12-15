@@ -16,10 +16,9 @@ export function runtime(
   const file = join(dir, "state.json");
   let queue = Promise.resolve();
   async function run(action, b) {
-    if(action==="translate"){try{return await translate(ctx,b)}catch(e){throw new Notice(e.message)}}
-    if (action === "pool") {
+    if (action === "translate") {
       try {
-        return await readPool(join(dir, ".."), b.runId,b.sections);
+        return await translate(ctx, b);
       } catch (e) {
         throw new Notice(e.message);
       }
@@ -53,6 +52,27 @@ export function runtime(
     } catch (e) {
       if (e.code !== "ENOENT") throw e;
       state = { config: {}, assets: {}, log: [], drafts: {} };
+    }
+    if (action === "pool") {
+      try {
+        const sent = new Set(
+          state.log.filter((x) => x.status === "已写入").map((x) => x.runId),
+        );
+        const history = Object.values(state.drafts)
+          .reverse()
+          .filter(
+            (d) =>
+              d.runId !== b.runId &&
+              (d.polished || d.titles?.length || sent.has(d.runId)),
+          )
+          .flatMap((d) => d.items.filter((x) => x.selected));
+        const options = b.countsOnly
+          ? undefined
+          : { ctx, history, config: state.config, now: Date.now() };
+        return await readPool(join(dir, ".."), b.runId, b.sections, options);
+      } catch (e) {
+        throw new Notice(e.message);
+      }
     }
     const save = async () => {
       await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -92,7 +112,7 @@ export function runtime(
     }
     if (action === "state")
       return {
-        deskVersion: 3,
+        deskVersion: 4,
         config: state.config,
         configured: !!(await secret()),
         log: state.log,
@@ -115,10 +135,12 @@ export function runtime(
       return { configured: !!(await secret()) };
     }
     if (action === "save" || action === "create") {
-      if(action==="create" && state.drafts[b.runId])return {exists:true};
+      if (action === "create" && state.drafts[b.runId]) return { exists: true };
       if (!/^[a-zA-Z0-9_-]{1,120}$/.test(b.runId) || !Array.isArray(b.items))
         throw new Notice("无效日报");
-      const key=b.sections?.length?b.runId+"|"+[...b.sections].sort().join("|"):b.runId;
+      const key = b.sections?.length
+        ? b.runId + "|" + [...b.sections].sort().join("|")
+        : b.runId;
       state.drafts[key] = { ...b, updated: Date.now() };
       await save();
       return {};
@@ -141,13 +163,19 @@ export function runtime(
     throw new Notice("未知操作");
   }
   return (action, b) => {
-    if (action === "translate" || action === "rewrite" || action === "humanize") return run(action, b);
+    if (
+      action === "pool" ||
+      action === "translate" ||
+      action === "rewrite" ||
+      action === "humanize"
+    )
+      return run(action, b);
     const next = queue.then(() => run(action, b));
     queue = next.catch(() => {});
     return next;
   };
 }
-export function mount(ctx,execute) {
+export function mount(ctx, execute) {
   ctx.effect(
     () =>
       ctx.webServer.register({

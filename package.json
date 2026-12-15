@@ -1,6 +1,6 @@
 {
   "name": "dsh-horizon",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "DSH 地平线 Pro，支持目录检索、多语言阅读、运行追踪、订阅管理与定时抓取、公众号分类制卡。",
   "type": "module",

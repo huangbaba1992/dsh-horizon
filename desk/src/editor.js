@@ -169,7 +169,7 @@ export async function humanize(ctx, options, skill) {
     throw Error("润色结果可能改变数字或限定语，已保留原稿，请重试。");
   return { lead: out.lead.trim() };
 }
-async function generate(ctx, { provider, model }, system, data) {
+export async function generate(ctx, { provider, model }, system, data) {
   const route =
     provider && model
       ? { provider, model }

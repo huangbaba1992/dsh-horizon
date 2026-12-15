@@ -1628,7 +1628,7 @@ window.__ModuleLoader__.load({
     async function open(d) {
       if (d.countsByType && "AI 大模型" in d.countsByType) setTypes(d.countsByType);
       else try {
-        setTypes((await api("pool", { runId: d.runId })).countsByType);
+        setTypes((await api("pool", { runId: d.runId, countsOnly:true })).countsByType);
       } catch {
         setTypes({});
       }
@@ -1647,6 +1647,7 @@ window.__ModuleLoader__.load({
       const old = s.drafts.find((d2) => d2.runId === id && sameSections(d2.sections, sections));
       if (old) {
         await open(old);
+        if (!old.selectionMode) N("已保留旧稿。点击「按类型选稿」可按重磅优先规则重新选取。");
         return;
       }
       const pool = await api("pool", { runId: id, sections }).catch(err=>{
@@ -1665,12 +1666,12 @@ window.__ModuleLoader__.load({
     function poolDraft(pool, forRewrite=false) {
       const items = pool.items.map(x=>!forRewrite && x.selected && needsChinese(x)?{...x,selected:false}:x);
       const count = items.filter((x2) => x2.selected).length;
-      if (!count && !items.some(needsChinese)) throw Error("\u672C\u671F\u6CA1\u6709\u8DB3\u591F\u7684\u6B63\u6587\u6750\u6599\u3002");
+      if (!count && !items.some(needsChinese)) throw Error(pool.selectionMode || "\u672C\u671F\u6CA1\u6709\u8DB3\u591F\u7684\u6B63\u6587\u6750\u6599\u3002");
       const title = !count ? "AI小字报｜今日精选" : "AI\u5C0F\u5B57\u62A5\uFF5C\u4ECA\u65E5\u7CBE\u9009" + count + "\u6761";
       return {
         items,
         countsByType: pool.countsByType,
-        poolTotal: pool.total,
+        poolTotal: pool.total, selectionMode:pool.selectionMode,
         title,
         coverTitle: title,
         titles: [],
@@ -1707,7 +1708,7 @@ window.__ModuleLoader__.load({
       const s = await refresh();
       C({ ...defaults, ...s.config });
       F({ ...defaults, ...s.config });
-      if (s.deskVersion !== 3)
+      if (s.deskVersion !== 4)
         throw Error("\u65B0\u7248\u5168\u91CF\u9009\u7A3F\u9700\u8981\u91CD\u542F DSH \u540E\u53F0\uFF0C\u8BF7\u6309 \u2318Q \u9000\u51FA\u5E76\u91CD\u65B0\u6253\u5F00\u3002");
       const list = [];
       for (let offset = 0; ; ) {
@@ -2074,7 +2075,7 @@ window.__ModuleLoader__.load({
         })
       },
       "\u53D1\u5E03\u524D\u68C0\u67E5"
-    )), /* @__PURE__ */ React.createElement("span", null, draft?.poolTotal ? "\u5168\u91CF " + draft.poolTotal + " \u6761 \u2192 " : "", selected.length, " \u6761\u65B0\u95FB \xB7 ", selected.length + 1, " \u5F20\u56FE")), draft && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("section", { style: { padding: "14px 0" } }, /* @__PURE__ */ React.createElement("b", null, "\u672C\u671F\u9009\u9898"), scope.length ? "　已同步采集范围，可在范围内多选。各组合独立存稿。" : "　未勾选扩展采集范围，使用全部类型。各组合独立存稿。",
+    )), /* @__PURE__ */ React.createElement("span", null, draft?.selectionMode ? "重磅优先 · "+draft.selectionMode+" · " : "", draft?.poolTotal ? "\u5168\u91CF " + draft.poolTotal + " \u6761 \u2192 " : "", selected.length, " \u6761\u65B0\u95FB \xB7 ", selected.length + 1, " \u5F20\u56FE")), draft && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("section", { style: { padding: "14px 0" } }, /* @__PURE__ */ React.createElement("b", null, "\u672C\u671F\u9009\u9898"), scope.length ? "　已同步采集范围，可在范围内多选。各组合独立存稿。" : "　未勾选扩展采集范围，使用全部类型。各组合独立存稿。",
       outside && React.createElement("p",null,"正在查看历史草稿，保留原选题。点「恢复采集范围」回到当前设置。"),
       React.createElement("div", { style: { display:"flex", flexWrap:"wrap", gap:8, marginTop:10 } },
         [null,...(scope.length?scope:Object.keys(types))].map(name=>{
@@ -2168,7 +2169,7 @@ window.__ModuleLoader__.load({
             }
           }
         ),
-        /* @__PURE__ */ React.createElement("button", { title:needsChinese(x2)?x2.headline:undefined, disabled: !n && !needsChinese(x2), onClick: () => needsChinese(x2)?translateItem(x2):P(n) }, n ? String(n).padStart(2, "0") + "\u3000" : "", needsChinese(x2)?(x2.section+" · "+x2.source+" · 点击翻译") : x2.title, x2.reasons && /* @__PURE__ */ React.createElement("small", null, x2.reasons.map((r,j)=>React.createElement("span",{key:j,style:{display:"inline-block",marginRight:6}},r)))),
+        /* @__PURE__ */ React.createElement("button", { title:needsChinese(x2)?x2.headline:undefined, disabled: !n && !needsChinese(x2), onClick: () => needsChinese(x2)?translateItem(x2):P(n) }, n ? String(n).padStart(2, "0") + "\u3000" : "", needsChinese(x2)?(x2.section+" · "+x2.source+" · 点击翻译") : x2.title, x2.reasons && /* @__PURE__ */ React.createElement("small", {style:{display:"block",whiteSpace:"normal",lineHeight:1.6}}, x2.reasons.map((r,j)=>React.createElement("span",{key:j,style:{display:"inline-block",marginRight:6}},r)))),
         /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
           "button",
           {
